@@ -1,0 +1,42 @@
+{
+  "_description": "Configuration for eQTL analysis script",
+  "_source": "Extracted from examples/use_case_3_eqtl_analysis.py",
+
+  "api": {
+    "base_url": "https://gtexportal.org/api/v2",
+    "user_agent": "GTEx-MCP-Python/1.0",
+    "timeout": 30
+  },
+
+  "gtex": {
+    "default_dataset": "gtex_v8",
+    "max_tissues": 10
+  },
+
+  "analysis": {
+    "include_multi_tissue": true,
+    "include_regional": false,
+    "significance_threshold": 5e-8,
+    "max_eqtls_display": 10,
+    "min_pvalue": 1e-100
+  },
+
+  "genomic_regions": {
+    "validate_coordinates": true,
+    "max_region_size": 10000000,
+    "supported_chromosomes": ["chr1", "chr2", "chr3", "chr4", "chr5", "chr6", "chr7", "chr8", "chr9", "chr10", "chr11", "chr12", "chr13", "chr14", "chr15", "chr16", "chr17", "chr18", "chr19", "chr20", "chr21", "chr22", "chrX", "chrY"]
+  },
+
+  "output": {
+    "format": "json",
+    "include_metadata": true,
+    "format_pvalues": true,
+    "sort_by_pvalue": true
+  },
+
+  "validation": {
+    "require_gencode_ids": true,
+    "validate_tissue_ids": true,
+    "validate_genomic_regions": true
+  }
+}

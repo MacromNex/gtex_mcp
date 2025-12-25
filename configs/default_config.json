@@ -1,0 +1,44 @@
+{
+  "_description": "Default configuration for all GTEx MCP scripts",
+  "_note": "This file contains common defaults that can be overridden by script-specific configs",
+
+  "api": {
+    "base_url": "https://gtexportal.org/api/v2",
+    "user_agent": "GTEx-MCP-Python/1.0",
+    "timeout": 30,
+    "retry_attempts": 3,
+    "retry_delay": 1.0
+  },
+
+  "gtex": {
+    "default_dataset": "gtex_v8",
+    "supported_datasets": ["gtex_v8", "gtex_v7"],
+    "max_concurrent_requests": 5
+  },
+
+  "output": {
+    "format": "json",
+    "encoding": "utf-8",
+    "indent": 2,
+    "include_metadata": true,
+    "include_timestamp": true
+  },
+
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    "include_api_calls": false
+  },
+
+  "performance": {
+    "cache_responses": false,
+    "max_memory_mb": 1000,
+    "enable_progress_bar": false
+  },
+
+  "validation": {
+    "strict_mode": false,
+    "validate_inputs": true,
+    "validate_outputs": true
+  }
+}

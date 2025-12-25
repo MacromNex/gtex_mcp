@@ -1,0 +1,60 @@
+{
+  "test_date": "2025-12-24T21:34:18.103764",
+  "server_path": "src/server.py",
+  "project_root": ".",
+  "tests": {
+    "server_startup": {
+      "status": "passed",
+      "tools_found": 13,
+      "output": "Found 13 tools\n",
+      "error": ""
+    },
+    "tool_listing": {
+      "status": "passed",
+      "tools_found": [
+        "get_job_status",
+        "get_job_result",
+        "get_job_log",
+        "cancel_job",
+        "list_jobs",
+        "analyze_gene_expression",
+        "find_tissue_specific_genes",
+        "analyze_eqtls",
+        "submit_gene_expression_analysis",
+        "submit_tissue_analysis",
+        "submit_eqtl_analysis",
+        "validate_gene_ids",
+        "list_available_tissues"
+      ],
+      "missing_tools": [],
+      "extra_tools": [],
+      "expected_count": 13,
+      "actual_count": 13
+    },
+    "sync_tool_validate_gene_ids": {
+      "status": "error",
+      "error": "Tool function not found for validate_gene_ids",
+      "parameters": {
+        "gene_ids": "BRCA1,TP53"
+      }
+    },
+    "sync_tool_list_available_tissues": {
+      "status": "error",
+      "error": "Tool function not found for list_available_tissues",
+      "parameters": {}
+    },
+    "job_management": {
+      "status": "error",
+      "error": "'FunctionTool' object has no attribute 'function'"
+    }
+  },
+  "issues": [],
+  "summary": {
+    "total_tests": 5,
+    "passed": 2,
+    "failed": 0,
+    "errors": 3,
+    "pass_rate": "40.0%",
+    "ready_for_production": false
+  }
+}

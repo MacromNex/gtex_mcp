@@ -1,0 +1,151 @@
+{
+  "project_name": "GTEx-MCP-Server",
+  "description": "Model Context Protocol (MCP) server providing access to GTEx Portal database for gene expression analysis, tissue-specific gene discovery, and eQTL analysis",
+  "tools": [
+    {
+      "name": "analyze_gene_expression",
+      "type": "sync",
+      "description": "Query gene expression across tissues",
+      "example_prompt": "Use analyze_gene_expression with genes BRCA1,TP53 and tissues Brain_Cortex,Heart_Left_Ventricle"
+    },
+    {
+      "name": "find_tissue_specific_genes",
+      "type": "sync",
+      "description": "Discover tissue-specific genes",
+      "example_prompt": "Run find_tissue_specific_genes for tissue_id 'Brain_Cortex' with limit 20"
+    },
+    {
+      "name": "analyze_eqtls",
+      "type": "sync",
+      "description": "Analyze eQTL associations",
+      "example_prompt": "Use analyze_eqtls with gene_id 'ENSG00000012048.20' and tissue_ids 'Liver,Brain_Cortex'"
+    },
+    {
+      "name": "validate_gene_ids",
+      "type": "sync",
+      "description": "Validate gene ID format and existence",
+      "example_prompt": "Validate these gene IDs: BRCA1,TP53,EGFR"
+    },
+    {
+      "name": "list_available_tissues",
+      "type": "sync",
+      "description": "Get available GTEx tissues",
+      "example_prompt": "What tissues are available in GTEx?"
+    },
+    {
+      "name": "submit_gene_expression_analysis",
+      "type": "submit",
+      "description": "Batch gene expression analysis",
+      "example_prompt": "Submit gene expression analysis for genes from @examples/data/sample_genes.txt"
+    },
+    {
+      "name": "submit_tissue_analysis",
+      "type": "submit",
+      "description": "Batch tissue-specific analysis",
+      "example_prompt": "Submit tissue analysis for multiple tissues: Brain_Cortex,Heart_Left_Ventricle,Liver"
+    },
+    {
+      "name": "submit_eqtl_analysis",
+      "type": "submit",
+      "description": "Batch eQTL analysis",
+      "example_prompt": "Submit eQTL analysis for regions from @examples/data/sample_regions.txt"
+    }
+  ],
+  "job_management_tools": [
+    "get_job_status",
+    "get_job_result",
+    "get_job_log",
+    "cancel_job",
+    "list_jobs"
+  ],
+  "scripts": [
+    {
+      "name": "gene_expression_analysis.py",
+      "description": "Query gene expression data across tissues",
+      "example_command": "python scripts/gene_expression_analysis.py --genes BRCA1,TP53 --tissues Brain_Cortex,Heart_Left_Ventricle --output results/expression.json"
+    },
+    {
+      "name": "tissue_specific_genes.py",
+      "description": "Discover tissue-specific genes with specificity scores",
+      "example_command": "python scripts/tissue_specific_genes.py --tissue Brain_Cortex --limit 20 --output brain_markers.json"
+    },
+    {
+      "name": "eqtl_analysis.py",
+      "description": "Analyze eQTL associations for genes or regions",
+      "example_command": "python scripts/eqtl_analysis.py --gene ENSG00000012048.20 --tissues Liver,Brain_Cortex --output eqtl_results.json"
+    }
+  ],
+  "demo_data": [
+    {
+      "file": "sample_genes.txt",
+      "description": "25 common genes (cancer, metabolic, neurological)",
+      "used_by": ["analyze_gene_expression", "analyze_eqtls", "gene_expression_analysis.py"]
+    },
+    {
+      "file": "sample_tissues.txt",
+      "description": "40+ GTEx tissue IDs organized by system",
+      "used_by": ["find_tissue_specific_genes", "tissue_specific_genes.py"]
+    },
+    {
+      "file": "sample_regions.txt",
+      "description": "11 disease-associated genomic regions",
+      "used_by": ["analyze_eqtls", "eqtl_analysis.py"]
+    }
+  ],
+  "configs": [
+    {
+      "file": "gene_expression_config.json",
+      "description": "Gene expression analysis settings",
+      "parameters": {"timeout": 30, "max_genes": 60, "items_per_page": 250}
+    },
+    {
+      "file": "tissue_specific_config.json",
+      "description": "Tissue-specific gene discovery settings",
+      "parameters": {"filter_mt_genes": true, "specificity_threshold": 2.0}
+    },
+    {
+      "file": "eqtl_config.json",
+      "description": "eQTL analysis settings",
+      "parameters": {"significance_threshold": 5e-8, "validate_coordinates": true}
+    },
+    {
+      "file": "default_config.json",
+      "description": "Common defaults for all scripts",
+      "parameters": {"base_url": "https://gtexportal.org/api/v2", "default_dataset": "gtex_v8"}
+    }
+  ],
+  "installation_info": {
+    "python_version": "3.11+",
+    "package_manager": "mamba (recommended) or conda",
+    "environment_path": "./env",
+    "dependencies": ["loguru", "click", "pandas", "numpy", "requests", "tqdm", "fastapi", "uvicorn", "aiohttp", "mcp"]
+  },
+  "example_use_cases": [
+    {
+      "name": "Gene Expression Profiling",
+      "goal": "Analyze expression of cancer genes across brain and heart tissues",
+      "script_command": "python scripts/gene_expression_analysis.py --genes BRCA1,BRCA2,TP53 --tissues Brain_Cortex,Heart_Left_Ventricle --output results/cancer_genes.json",
+      "mcp_prompt": "Use analyze_gene_expression with gene_ids 'BRCA1,BRCA2,TP53' and tissue_ids 'Brain_Cortex,Heart_Left_Ventricle'"
+    },
+    {
+      "name": "Tissue-Specific Biomarker Discovery",
+      "goal": "Find brain-specific genes for neurological research",
+      "script_command": "python scripts/tissue_specific_genes.py --tissue Brain_Cortex --limit 20 --output brain_markers.json",
+      "mcp_prompt": "Run find_tissue_specific_genes for tissue_id 'Brain_Cortex' with limit 20"
+    },
+    {
+      "name": "eQTL Association Analysis",
+      "goal": "Find genetic variants affecting BRCA1 expression",
+      "script_command": "python scripts/eqtl_analysis.py --gene ENSG00000012048.20 --tissues Breast_Mammary_Tissue,Ovary --output brca1_eqtls.json",
+      "mcp_prompt": "Use analyze_eqtls with gene_id 'ENSG00000012048.20' and tissue_ids 'Breast_Mammary_Tissue,Ovary'"
+    }
+  ],
+  "validation_status": {
+    "readme_created": true,
+    "all_files_referenced_exist": true,
+    "installation_commands_provided": true,
+    "script_examples_provided": true,
+    "mcp_examples_provided": true,
+    "troubleshooting_section_complete": true
+  }
+}

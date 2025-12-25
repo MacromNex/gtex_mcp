@@ -1,0 +1,17 @@
+# Fix for UC-001: GTEx API response parsing
+# The API returns data in 'data' field, not 'geneExpression' field
+
+--- a/examples/use_case_1_gene_expression.py
++++ b/examples/use_case_1_gene_expression.py
+@@ -126,7 +126,10 @@ def analyze_gene_expression(
+         return {'success': False, 'error': result['error']}
+
+     # Parse results
+-    expressions = result['data'].get('geneExpression', [])
++    # GTEx API returns data in 'data' field, not 'geneExpression'
++    api_response = result['data']
++    expressions = api_response.get('data', []) if isinstance(api_response, dict) else []
++    print(f"API Response structure: {list(api_response.keys()) if isinstance(api_response, dict) else 'Not a dict'}")
+
+     if not expressions:
+         print("No expression data found for the specified parameters.")

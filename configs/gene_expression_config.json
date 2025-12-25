@@ -1,0 +1,35 @@
+{
+  "_description": "Configuration for gene expression analysis script",
+  "_source": "Extracted from examples/use_case_1_gene_expression.py",
+
+  "api": {
+    "base_url": "https://gtexportal.org/api/v2",
+    "user_agent": "GTEx-MCP-Python/1.0",
+    "timeout": 30
+  },
+
+  "gtex": {
+    "default_dataset": "gtex_v8",
+    "max_genes": 60,
+    "items_per_page": 250,
+    "page": 0
+  },
+
+  "analysis": {
+    "min_expression": 0.1,
+    "calculate_stats": true,
+    "include_zero_values": true
+  },
+
+  "output": {
+    "format": "json",
+    "include_metadata": true,
+    "save_raw_response": false
+  },
+
+  "validation": {
+    "require_gencode_ids": false,
+    "validate_tissue_ids": true,
+    "max_tissue_count": 20
+  }
+}

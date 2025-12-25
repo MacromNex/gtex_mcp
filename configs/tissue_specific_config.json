@@ -1,0 +1,36 @@
+{
+  "_description": "Configuration for tissue-specific gene discovery script",
+  "_source": "Extracted from examples/use_case_2_tissue_specific_genes.py",
+
+  "api": {
+    "base_url": "https://gtexportal.org/api/v2",
+    "user_agent": "GTEx-MCP-Python/1.0",
+    "timeout": 30
+  },
+
+  "gtex": {
+    "default_dataset": "gtex_v8",
+    "default_limit": 50,
+    "filter_mt_genes": true,
+    "sort_by": "median",
+    "sort_direction": "desc"
+  },
+
+  "specificity": {
+    "calculate_specificity": true,
+    "specificity_threshold": 2.0,
+    "min_expression": 1.0,
+    "max_genes_for_specificity": 10
+  },
+
+  "output": {
+    "format": "json",
+    "include_metadata": true,
+    "max_display_genes": 50
+  },
+
+  "validation": {
+    "validate_tissue_ids": true,
+    "require_expression_data": true
+  }
+}
