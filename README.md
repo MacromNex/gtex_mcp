@@ -55,42 +55,31 @@ GTEx-MCP-Server is a Model Context Protocol (MCP) server that provides programma
 - Python 3.10+
 - Internet access for GTEx Portal API calls
 
-### Create Environment
+### Quick Setup
 
-Please strictly follow the information in `reports/step3_environment.md` for detailed environment setup. The recommended workflow is:
+The easiest way to set up the environment is using the provided setup script:
 
 ```bash
-# Navigate to the MCP directory
-cd /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/gtex_mcp
-
-# Check package manager (prefer mamba over conda)
-if command -v mamba &> /dev/null; then
-    PKG_MGR="mamba"
-else
-    PKG_MGR="conda"
-fi
-echo "Using package manager: $PKG_MGR"
-
-# Create conda environment (use mamba if available)
-mamba create -p ./env python=3.11 -y
-# or: conda create -p ./env python=3.11 -y
-
-# Activate environment
-mamba activate ./env
-# or: conda activate ./env
+cd gtex_mcp
+bash quick_setup.sh
 ```
 
-### Install Dependencies
+This will automatically create the environment and install all dependencies including the MCP framework.
+
+### Manual Installation (Alternative)
+
+If you prefer manual installation:
 
 ```bash
+# Create conda environment
+mamba create -p ./env python=3.11 -y
+mamba activate ./env
+
 # Install core dependencies
-mamba run -p ./env pip install loguru click pandas numpy requests tqdm fastapi uvicorn aiohttp
+pip install loguru click pandas numpy requests tqdm fastapi uvicorn aiohttp
 
 # Install MCP framework
-mamba run -p ./env pip install mcp
-
-# Install additional MCP tools
-pip install fastmcp loguru --ignore-installed
+pip install mcp fastmcp --ignore-installed
 ```
 
 ---
