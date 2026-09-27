@@ -1,0 +1,52 @@
+# Common GTEx tissue identifiers
+# Use these tissue IDs with the scripts
+
+# Brain tissues
+Brain_Cortex
+Brain_Cerebellum
+Brain_Hippocampus
+Brain_Caudate_basal_ganglia
+
+# Cardiovascular
+Heart_Left_Ventricle
+Heart_Atrial_Appendage
+Artery_Aorta
+Artery_Coronary
+
+# Muscle
+Muscle_Skeletal
+Heart_Left_Ventricle
+
+# Digestive
+Liver
+Pancreas
+Small_Intestine_Terminal_Ileum
+Colon_Transverse
+
+# Reproductive
+Testis
+Ovary
+Prostate
+Uterus
+
+# Other major tissues
+Lung
+Kidney_Cortex
+Skin_Not_Sun_Exposed_Suprapubic
+Skin_Sun_Exposed_Lower_leg
+Adipose_Subcutaneous
+Adipose_Visceral_Omentum
+
+# Endocrine
+Thyroid
+Adrenal_Gland
+Pituitary
+
+# Blood
+Whole_Blood
+
+# Common tissue groups for differential analysis:
+# Brain: Brain_Cortex, Brain_Cerebellum, Brain_Hippocampus
+# Heart: Heart_Left_Ventricle, Heart_Atrial_Appendage
+# Muscle: Muscle_Skeletal
+# Skin: Skin_Not_Sun_Exposed_Suprapubic, Skin_Sun_Exposed_Lower_leg
