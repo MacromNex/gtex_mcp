@@ -533,11 +533,14 @@ curl -sS -o /dev/null -w 'HTTP %{http_code}\n' \
 
 **Problem:** Gene/tissue validation errors
 ```bash
-# Use validation tools
+# Validate the complete gene resolution and expression query flow
 python -c "
-from scripts.gene_expression_analysis import GTExAPIClient
-client = GTExAPIClient()
-print(client.get_expression_data(['BRCA1']))"
+from scripts.gene_expression_analysis import run_gene_expression_analysis
+result = run_gene_expression_analysis(
+    gene_ids=['BRCA1'],
+    tissue_ids=['Brain_Cortex'],
+)
+print(result['summary'])"
 ```
 
 ---
