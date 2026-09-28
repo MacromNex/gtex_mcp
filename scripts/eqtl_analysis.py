@@ -95,7 +95,7 @@ class GTExAPIClient:
     ) -> Dict[str, Any]:
         """Get multi-tissue eQTL meta-analysis results"""
 
-        url = f"{self.base_url}/association/multiTissueEqtl"
+        url = f"{self.base_url}/association/metasoft"
 
         params = {
             'gencodeId': gene_id,
