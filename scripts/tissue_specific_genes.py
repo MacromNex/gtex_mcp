@@ -18,6 +18,7 @@ Example:
 # ==============================================================================
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Union, Optional, Dict, Any, List
@@ -210,8 +211,17 @@ def save_results(data: Dict[str, Any], file_path: Union[str, Path]) -> None:
     file_path = Path(file_path)
     file_path.parent.mkdir(parents=True, exist_ok=True)
 
+    def normalize_non_finite(value: Any) -> Any:
+        if isinstance(value, float) and not math.isfinite(value):
+            return None
+        if isinstance(value, dict):
+            return {key: normalize_non_finite(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [normalize_non_finite(item) for item in value]
+        return value
+
     with open(file_path, 'w') as f:
-        json.dump(data, f, indent=2)
+        json.dump(normalize_non_finite(data), f, indent=2, allow_nan=False)
 
 # ==============================================================================
 # Core Function (main logic extracted from use case)
