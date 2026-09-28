@@ -49,6 +49,78 @@ class GTExAPIClient:
             'User-Agent': user_agent or DEFAULT_CONFIG["user_agent"]
         })
 
+    def resolve_gene_ids(
+        self,
+        gene_ids: List[str],
+        timeout: int = None
+    ) -> Dict[str, Any]:
+        """Resolve gene symbols or GENCODE IDs to versioned GENCODE IDs."""
+        if not gene_ids:
+            return {'success': True, 'gene_ids': []}
+
+        try:
+            response = self.session.get(
+                f"{self.base_url}/reference/gene",
+                params={'geneId': gene_ids},
+                timeout=timeout or DEFAULT_CONFIG["timeout"]
+            )
+            response.raise_for_status()
+            payload = response.json()
+        except (requests.RequestException, ValueError) as e:
+            return {
+                'success': False,
+                'error': f"Failed to resolve gene IDs: {e}",
+                'gene_ids': []
+            }
+
+        genes = payload.get('data', []) if isinstance(payload, dict) else []
+        by_symbol = {}
+        by_gencode = {}
+
+        for gene in genes:
+            if not isinstance(gene, dict):
+                continue
+
+            gencode_id = gene.get('gencodeId')
+            symbol = gene.get('geneSymbol')
+            if not gencode_id:
+                continue
+
+            by_gencode[gencode_id.upper()] = gencode_id
+            by_gencode[gencode_id.split('.', 1)[0].upper()] = gencode_id
+            if symbol:
+                by_symbol[symbol.upper()] = gencode_id
+
+        resolved = []
+        unresolved = []
+        seen = set()
+
+        for gene_id in gene_ids:
+            query = str(gene_id).strip()
+            query_upper = query.upper()
+            gencode_id = (
+                by_symbol.get(query_upper)
+                or by_gencode.get(query_upper)
+                or by_gencode.get(query_upper.split('.', 1)[0])
+            )
+
+            if not gencode_id:
+                unresolved.append(query)
+                continue
+
+            if gencode_id not in seen:
+                resolved.append(gencode_id)
+                seen.add(gencode_id)
+
+        if unresolved:
+            return {
+                'success': False,
+                'error': f"Could not resolve gene ID(s): {', '.join(unresolved)}",
+                'gene_ids': []
+            }
+
+        return {'success': True, 'gene_ids': resolved}
+
     def get_gene_expression(
         self,
         gene_ids: List[str],
@@ -207,6 +279,20 @@ def run_gene_expression_analysis(
         user_agent=config.get("user_agent")
     )
 
+    # Resolve symbols and unversioned IDs to the GENCODE IDs required by GTEx.
+    requested_gene_ids = list(gene_ids)
+    resolution = api.resolve_gene_ids(
+        gene_ids=gene_ids,
+        timeout=config["timeout"]
+    )
+    if not resolution['success']:
+        return {
+            'success': False,
+            'error': resolution['error'],
+            'data': None
+        }
+    gene_ids = resolution['gene_ids']
+
     # Query expression data
     result = api.get_gene_expression(
         gene_ids=gene_ids,
@@ -270,7 +356,8 @@ def run_gene_expression_analysis(
             'genes_analyzed': len(gene_groups),
             'total_expressions': len(expressions),
             'query': {
-                'genes': gene_ids,
+                'genes': requested_gene_ids,
+                'resolved_gencode_ids': gene_ids,
                 'tissues': tissue_ids,
                 'dataset': dataset_id or config["default_dataset"]
             }
