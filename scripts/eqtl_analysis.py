@@ -163,7 +163,7 @@ class GTExAPIClient:
     ) -> Dict[str, Any]:
         """Get genes with eQTLs in a genomic region"""
 
-        url = f"{self.base_url}/association/dyneqtl"
+        url = f"{self.base_url}/association/singleTissueEqtlByLocation"
 
         params = {
             'chromosome': chromosome,
@@ -334,6 +334,10 @@ def run_eqtl_analysis(
             'data': None
         }
 
+    # A genomic region is itself a request for regional analysis.
+    if genomic_region:
+        include_regional = True
+
     # Initialize API client
     api = GTExAPIClient(
         base_url=config.get("api_base_url"),
@@ -503,7 +507,11 @@ def run_eqtl_analysis(
 
             if regional_result['success']:
                 api_response = regional_result['data']
-                regional_eqtls = api_response.get('data', []) if isinstance(api_response, dict) else []
+                regional_eqtls = (
+                    api_response.get('singleTissueEqtl', [])
+                    if isinstance(api_response, dict)
+                    else []
+                )
 
                 # Process regional results
                 processed_regional = []
@@ -513,8 +521,9 @@ def run_eqtl_analysis(
                         'gene_symbol': eqtl.get('geneSymbol', 'Unknown'),
                         'variant_id': eqtl.get('variantId', 'Unknown'),
                         'tissue_id': eqtl.get('tissueSiteDetailId', 'Unknown'),
-                        'pvalue': eqtl.get('pvalue', 1.0),
-                        'effect_size': eqtl.get('beta', 0.0)
+                        'pvalue': eqtl.get('pValue', eqtl.get('pvalue', 1.0)),
+                        'effect_size': eqtl.get('nes', eqtl.get('beta', 0.0)),
+                        'effect_size_metric': 'NES'
                     }
                     processed_regional.append(processed_eqtl)
 
