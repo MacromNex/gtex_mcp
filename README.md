@@ -527,7 +527,8 @@ Use get_job_log with job_id "<job_id>" and tail 100 to see error details
 **Problem:** GTEx Portal connection errors
 ```bash
 # Test API connectivity
-curl -s https://gtexportal.org/api/v2/dataset | head -5
+curl -sS -o /dev/null -w 'HTTP %{http_code}\n' \
+  'https://gtexportal.org/api/v2/reference/gene?geneId=BRCA1'
 ```
 
 **Problem:** Gene/tissue validation errors
