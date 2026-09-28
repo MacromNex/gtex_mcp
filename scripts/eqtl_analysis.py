@@ -387,15 +387,30 @@ def run_eqtl_analysis(
 
                 processed_multi_eqtls = []
                 for eqtl in multi_eqtls:
+                    meta_pvalue = eqtl.get('metaP', 1.0)
+                    tissue_results = {}
+                    for tissue_id, tissue_stats in eqtl.get('tissues', {}).items():
+                        if not isinstance(tissue_stats, dict):
+                            continue
+                        tissue_results[tissue_id] = {
+                            'mvalue': tissue_stats.get('mValue', 0.0),
+                            'pvalue': tissue_stats.get('pValue', 1.0),
+                            'standard_error': tissue_stats.get('se'),
+                            'effect_size': tissue_stats.get('nes', 0.0),
+                            'effect_size_metric': 'NES'
+                        }
+
+                    mvalues = [
+                        stats['mvalue']
+                        for stats in tissue_results.values()
+                    ]
                     processed_eqtl = {
                         'variant_id': eqtl.get('variantId', 'Unknown'),
-                        'chromosome': eqtl.get('chromosome', 'Unknown'),
-                        'position': eqtl.get('pos', 0),
-                        'ref_allele': eqtl.get('refAllele', 'Unknown'),
-                        'alt_allele': eqtl.get('altAllele', 'Unknown'),
-                        'pvalue': eqtl.get('pvalue', 1.0),
-                        'effect_size': eqtl.get('beta', 0.0),
-                        'mvalue': eqtl.get('mvalue', 0.0)  # Meta-analysis m-value
+                        'pvalue': meta_pvalue,
+                        'meta_pvalue': meta_pvalue,
+                        'tissues_analyzed': len(tissue_results),
+                        'max_mvalue': max(mvalues) if mvalues else 0.0,
+                        'tissues': tissue_results
                     }
                     processed_multi_eqtls.append(processed_eqtl)
 
