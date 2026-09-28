@@ -342,6 +342,7 @@ def run_eqtl_analysis(
 
     analysis_results = {}
     total_eqtls = 0
+    analysis_errors = []
 
     # Gene-based eQTL analysis
     if gene_id:
@@ -394,6 +395,10 @@ def run_eqtl_analysis(
                     total_eqtls += len(processed_eqtls)
 
                 else:
+                    analysis_errors.append({
+                        'scope': f'single_tissue:{tissue_id}',
+                        'error': result['error']
+                    })
                     single_tissue_results[tissue_id] = {
                         'tissue_name': format_tissue_name(tissue_id),
                         'error': result['error'],
@@ -455,6 +460,10 @@ def run_eqtl_analysis(
                 total_eqtls += len(processed_multi_eqtls)
 
             else:
+                analysis_errors.append({
+                    'scope': 'multi_tissue',
+                    'error': multi_result['error']
+                })
                 gene_results['multi_tissue'] = {
                     'error': multi_result['error'],
                     'eqtls_found': 0,
@@ -512,6 +521,10 @@ def run_eqtl_analysis(
                 total_eqtls += len(processed_regional)
 
             else:
+                analysis_errors.append({
+                    'scope': 'regional',
+                    'error': regional_result['error']
+                })
                 analysis_results['regional'] = {
                     'region': genomic_region,
                     'error': regional_result['error'],
@@ -520,6 +533,10 @@ def run_eqtl_analysis(
                 }
 
         except ValueError as e:
+            analysis_errors.append({
+                'scope': 'regional',
+                'error': str(e)
+            })
             analysis_results['regional'] = {
                 'region': genomic_region,
                 'error': str(e),
@@ -529,7 +546,7 @@ def run_eqtl_analysis(
 
     # Prepare final result
     final_result = {
-        'success': True,
+        'success': not analysis_errors,
         'data': analysis_results,
         'summary': {
             'total_eqtls_found': total_eqtls,
@@ -542,6 +559,9 @@ def run_eqtl_analysis(
             }
         }
     }
+    if analysis_errors:
+        final_result['error'] = f'{len(analysis_errors)} eQTL request(s) failed'
+        final_result['errors'] = analysis_errors
 
     # Save output if requested
     if output_file:
@@ -655,6 +675,8 @@ Examples:
                 print(f"Results saved to: {result['output_file']}")
         else:
             print(f"❌ Analysis failed: {result.get('error', 'Unknown error')}")
+            for error in result.get('errors', []):
+                print(f"  - {error['scope']}: {error['error']}")
             sys.exit(1)
 
     except KeyboardInterrupt:
