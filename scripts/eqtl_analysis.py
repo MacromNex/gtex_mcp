@@ -427,11 +427,23 @@ def run_eqtl_analysis(
                     for tissue_id, tissue_stats in eqtl.get('tissues', {}).items():
                         if not isinstance(tissue_stats, dict):
                             continue
+                        mvalue = tissue_stats.get('mValue')
+                        pvalue = tissue_stats.get('pValue')
+                        standard_error = tissue_stats.get('se')
+                        effect_size = tissue_stats.get('nes')
                         tissue_results[tissue_id] = {
-                            'mvalue': tissue_stats.get('mValue', 0.0),
-                            'pvalue': tissue_stats.get('pValue', 1.0),
-                            'standard_error': tissue_stats.get('se'),
-                            'effect_size': tissue_stats.get('nes', 0.0),
+                            'mvalue': mvalue if isinstance(mvalue, (int, float)) else 0.0,
+                            'pvalue': pvalue if isinstance(pvalue, (int, float)) else 1.0,
+                            'standard_error': (
+                                standard_error
+                                if isinstance(standard_error, (int, float))
+                                else None
+                            ),
+                            'effect_size': (
+                                effect_size
+                                if isinstance(effect_size, (int, float))
+                                else 0.0
+                            ),
                             'effect_size_metric': 'NES'
                         }
 
