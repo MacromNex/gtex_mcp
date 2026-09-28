@@ -209,6 +209,13 @@ def format_pvalue(pvalue: float) -> str:
     else:
         return f"{pvalue:.6f}"
 
+def parse_variant_alleles(variant_id: str) -> Tuple[str, str]:
+    """Extract reference and alternate alleles from a GTEx variant ID."""
+    parts = str(variant_id).split('_')
+    if len(parts) >= 5:
+        return parts[-3], parts[-2]
+    return 'Unknown', 'Unknown'
+
 def load_gene_list(file_path: Union[str, Path]) -> List[str]:
     """Load gene list from file (one gene per line)"""
     file_path = Path(file_path)
@@ -330,15 +337,18 @@ def run_eqtl_analysis(
                     # Process eQTLs
                     processed_eqtls = []
                     for eqtl in eqtls:
+                        variant_id = eqtl.get('variantId', 'Unknown')
+                        ref_allele, alt_allele = parse_variant_alleles(variant_id)
                         processed_eqtl = {
-                            'variant_id': eqtl.get('variantId', 'Unknown'),
+                            'snp_id': eqtl.get('snpId', 'Unknown'),
+                            'variant_id': variant_id,
                             'chromosome': eqtl.get('chromosome', 'Unknown'),
                             'position': eqtl.get('pos', 0),
-                            'ref_allele': eqtl.get('refAllele', 'Unknown'),
-                            'alt_allele': eqtl.get('altAllele', 'Unknown'),
-                            'pvalue': eqtl.get('pvalue', 1.0),
-                            'effect_size': eqtl.get('beta', 0.0),
-                            'maf': eqtl.get('maf', 0.0)
+                            'ref_allele': ref_allele,
+                            'alt_allele': alt_allele,
+                            'pvalue': eqtl.get('pValue', eqtl.get('pvalue', 1.0)),
+                            'effect_size': eqtl.get('nes', eqtl.get('beta', 0.0)),
+                            'effect_size_metric': 'NES'
                         }
                         processed_eqtls.append(processed_eqtl)
 
