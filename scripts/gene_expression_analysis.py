@@ -358,9 +358,9 @@ def run_gene_expression_analysis(
     }
 
     if no_expression_data:
-        final_result['message'] = (
-            'No expression data found for the specified parameters.'
-        )
+        error_message = 'No expression data found for the specified parameters.'
+        final_result['success'] = False
+        final_result['error'] = error_message
 
     # Save output if requested
     if output_file:
