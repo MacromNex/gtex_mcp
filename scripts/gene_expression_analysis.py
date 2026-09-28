@@ -311,14 +311,7 @@ def run_gene_expression_analysis(
     # Parse results - GTEx API returns data in 'data' field
     api_response = result['data']
     expressions = api_response.get('data', []) if isinstance(api_response, dict) else []
-
-    if not expressions:
-        return {
-            'success': True,
-            'data': [],
-            'message': 'No expression data found for the specified parameters.',
-            'summary': {'genes_analyzed': 0, 'total_expressions': 0}
-        }
+    no_expression_data = not expressions
 
     # Group by gene and tissue
     gene_groups = {}
@@ -363,6 +356,11 @@ def run_gene_expression_analysis(
             }
         }
     }
+
+    if no_expression_data:
+        final_result['message'] = (
+            'No expression data found for the specified parameters.'
+        )
 
     # Save output if requested
     if output_file:
