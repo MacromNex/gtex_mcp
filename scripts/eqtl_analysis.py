@@ -34,7 +34,8 @@ DEFAULT_CONFIG = {
     "user_agent": "GTEx-MCP-Python/1.0",
     "significance_threshold": 5e-8,
     "max_eqtls_display": 10,
-    "min_pvalue": 1e-100
+    "min_pvalue": 1e-100,
+    "items_per_page": 250
 }
 
 # ==============================================================================
@@ -49,6 +50,69 @@ class GTExAPIClient:
         self.session.headers.update({
             'User-Agent': user_agent or DEFAULT_CONFIG["user_agent"]
         })
+
+    def _get_paginated(
+        self,
+        url: str,
+        params: Dict[str, Any],
+        timeout: int = None
+    ) -> Dict[str, Any]:
+        """Fetch all pages from a GTEx association endpoint."""
+        all_data = []
+        page = 0
+        total_items = None
+
+        while True:
+            request_params = {
+                **params,
+                'page': page,
+                'itemsPerPage': DEFAULT_CONFIG["items_per_page"]
+            }
+
+            try:
+                response = self.session.get(
+                    url,
+                    params=request_params,
+                    timeout=timeout or DEFAULT_CONFIG["timeout"]
+                )
+                response.raise_for_status()
+                payload = response.json()
+            except (requests.RequestException, ValueError) as e:
+                return {
+                    'success': False,
+                    'error': str(e),
+                    'data': None
+                }
+
+            page_data = payload.get('data', []) if isinstance(payload, dict) else []
+            if not isinstance(page_data, list):
+                return {
+                    'success': False,
+                    'error': 'Unexpected association response format',
+                    'data': None
+                }
+
+            all_data.extend(page_data)
+            paging_info = payload.get('paging_info', {}) if isinstance(payload, dict) else {}
+            number_of_pages = paging_info.get('numberOfPages', 0)
+            total_items = paging_info.get('totalNumberOfItems', len(all_data))
+
+            page += 1
+            if page >= number_of_pages:
+                break
+
+        return {
+            'success': True,
+            'data': {
+                'data': all_data,
+                'paging_info': {
+                    'numberOfPages': page,
+                    'page': 0,
+                    'totalNumberOfItems': total_items
+                }
+            },
+            'status_code': response.status_code
+        }
 
     def get_single_tissue_eqtls(
         self,
@@ -68,24 +132,7 @@ class GTExAPIClient:
             'format': 'json'
         }
 
-        try:
-            response = self.session.get(
-                url,
-                params=params,
-                timeout=timeout or DEFAULT_CONFIG["timeout"]
-            )
-            response.raise_for_status()
-            return {
-                'success': True,
-                'data': response.json(),
-                'status_code': response.status_code
-            }
-        except requests.RequestException as e:
-            return {
-                'success': False,
-                'error': str(e),
-                'data': None
-            }
+        return self._get_paginated(url, params, timeout)
 
     def get_multi_tissue_eqtls(
         self,
@@ -103,24 +150,7 @@ class GTExAPIClient:
             'format': 'json'
         }
 
-        try:
-            response = self.session.get(
-                url,
-                params=params,
-                timeout=timeout or DEFAULT_CONFIG["timeout"]
-            )
-            response.raise_for_status()
-            return {
-                'success': True,
-                'data': response.json(),
-                'status_code': response.status_code
-            }
-        except requests.RequestException as e:
-            return {
-                'success': False,
-                'error': str(e),
-                'data': None
-            }
+        return self._get_paginated(url, params, timeout)
 
     def get_eqtl_genes_in_region(
         self,
