@@ -153,39 +153,58 @@ class GTExAPIClient:
         items_per_page: int = None,
         timeout: int = None
     ) -> Dict[str, Any]:
-        """Get gene expression data across tissues"""
+        """Get gene expression data across tissues.
+
+        Follows the response's ``paging_info`` so that gene/tissue matrices
+        larger than one page (itemsPerPage) are returned in full instead of
+        being silently truncated to the first page.
+        """
 
         url = f"{self.base_url}/expression/geneExpression"
+        per_page = items_per_page or DEFAULT_CONFIG["items_per_page"]
+        current_page = page or DEFAULT_CONFIG["page"]
 
-        params = {
+        base_params = {
             'gencodeId': gene_ids,
             'datasetId': dataset_id or DEFAULT_CONFIG["default_dataset"],
-            'page': page or DEFAULT_CONFIG["page"],
-            'itemsPerPage': items_per_page or DEFAULT_CONFIG["items_per_page"],
+            'itemsPerPage': per_page,
             'format': 'json'
         }
 
         if tissue_ids:
-            params['tissueSiteDetailId'] = tissue_ids
+            base_params['tissueSiteDetailId'] = tissue_ids
 
+        all_rows = []
+        paging_info = {}
         try:
-            response = self.session.get(
-                url,
-                params=params,
-                timeout=timeout or DEFAULT_CONFIG["timeout"]
-            )
-            response.raise_for_status()
-            return {
-                'success': True,
-                'data': response.json(),
-                'status_code': response.status_code
-            }
+            while True:
+                params = dict(base_params, page=current_page)
+                response = self.session.get(
+                    url,
+                    params=params,
+                    timeout=timeout or DEFAULT_CONFIG["timeout"]
+                )
+                response.raise_for_status()
+                payload = response.json()
+                rows = payload.get('data', []) if isinstance(payload, dict) else []
+                all_rows.extend(rows)
+                paging_info = (payload.get('paging_info') or {}) if isinstance(payload, dict) else {}
+                total_pages = paging_info.get('numberOfPages', 1) or 1
+                current_page += 1
+                if current_page >= total_pages or not rows:
+                    break
         except requests.RequestException as e:
             return {
                 'success': False,
                 'error': str(e),
                 'data': None
             }
+
+        return {
+            'success': True,
+            'data': {'data': all_rows, 'paging_info': paging_info},
+            'status_code': response.status_code
+        }
 
 # ==============================================================================
 # Utility Functions (inlined from use case)
