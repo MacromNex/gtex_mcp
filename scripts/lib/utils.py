@@ -172,3 +172,24 @@ def calculate_statistics(values: List[float]) -> dict:
         'non_zero_count': non_zero_count,
         'non_zero_percent': (non_zero_count / n) * 100 if n > 0 else 0.0
     }
+def flatten_config(config: Optional[dict]) -> dict:
+    """Flatten the documented nested config layout into the scripts' flat keys.
+
+    The shipped ``configs/*.json`` (and the README "Config Example") are nested,
+    e.g. ``{"api": {"base_url": ..., "timeout": 30}, "gtex": {"max_genes": 60}}``,
+    while the scripts read flat keys (``api_base_url``, ``timeout``,
+    ``max_genes``). This converts that documented shape so
+    ``--config configs/xxx_config.json`` actually takes effect. Already-flat
+    keys are passed through unchanged.
+    """
+    if not config:
+        return {}
+    flat = {}
+    for key, value in config.items():
+        if isinstance(value, dict):
+            for sub_key, sub_value in value.items():
+                flat_key = "api_base_url" if (key == "api" and sub_key == "base_url") else sub_key
+                flat[flat_key] = sub_value
+        else:
+            flat[key] = value
+    return flat

@@ -24,6 +24,10 @@ from typing import Union, Optional, Dict, Any, List
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+try:
+    from lib.utils import flatten_config
+except ImportError:  # when imported as scripts.<module>
+    from scripts.lib.utils import flatten_config
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -269,7 +273,7 @@ def run_gene_expression_analysis(
         >>> print(result['summary']['genes_analyzed'])
     """
     # Setup configuration
-    config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
+    config = {**DEFAULT_CONFIG, **flatten_config(config), **kwargs}
 
     # Parse inputs
     if isinstance(gene_ids, str):

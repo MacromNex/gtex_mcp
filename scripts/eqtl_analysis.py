@@ -24,6 +24,10 @@ from typing import Union, Optional, Dict, Any, List, Tuple
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+try:
+    from lib.utils import flatten_config
+except ImportError:  # when imported as scripts.<module>
+    from scripts.lib.utils import flatten_config
 import re
 
 # ==============================================================================
@@ -341,7 +345,7 @@ def run_eqtl_analysis(
         >>> print(result['summary']['total_eqtls_found'])
     """
     # Setup configuration
-    config = {**DEFAULT_CONFIG, **(config or {}), **kwargs}
+    config = {**DEFAULT_CONFIG, **flatten_config(config), **kwargs}
 
     # Parse inputs
     if isinstance(tissue_ids, str):
