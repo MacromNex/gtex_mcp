@@ -476,15 +476,19 @@ def validate_gene_ids(gene_ids: str) -> dict:
 
         for gene in genes:
             gene = gene.strip()
-            # Try to query this gene to see if it exists
-            try:
-                response = client.get_expression_data([gene])
-                if response and 'data' in response:
-                    validation_results[gene] = {"valid": True, "status": "found"}
-                else:
-                    validation_results[gene] = {"valid": False, "status": "not_found"}
-            except Exception as e:
-                validation_results[gene] = {"valid": False, "status": "error", "error": str(e)}
+            resolution = client.resolve_gene_ids([gene])
+            if resolution.get("success"):
+                validation_results[gene] = {
+                    "valid": True,
+                    "status": "found",
+                    "gencode_id": resolution["gene_ids"][0]
+                }
+            else:
+                validation_results[gene] = {
+                    "valid": False,
+                    "status": "not_found",
+                    "error": resolution.get("error", "Gene not found")
+                }
 
         return {"status": "success", "validation_results": validation_results}
     except Exception as e:
@@ -502,8 +506,16 @@ def list_available_tissues() -> dict:
         from tissue_specific_genes import GTExAPIClient
 
         client = GTExAPIClient()
-        tissues = client.get_available_tissues()
-        return {"status": "success", "tissues": tissues}
+        result = client.get_available_tissues()
+        if not result.get("success"):
+            return {"status": "error", "error": result.get("error", "Unknown error")}
+
+        tissues = result["data"].get("data", [])
+        return {
+            "status": "success",
+            "tissues": tissues,
+            "total": len(tissues)
+        }
     except Exception as e:
         logger.error(f"Failed to get tissues: {e}")
         return {"status": "error", "error": str(e)}

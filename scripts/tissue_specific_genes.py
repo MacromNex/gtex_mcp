@@ -168,6 +168,70 @@ class GTExAPIClient:
             'status_code': response.status_code
         }
 
+    def get_available_tissues(
+        self,
+        dataset_id: str = None,
+        timeout: int = None
+    ) -> Dict[str, Any]:
+        """Get all available tissue site details for a dataset."""
+        url = f"{self.base_url}/dataset/tissueSiteDetail"
+        all_data = []
+        page = 0
+        total_items = None
+
+        while True:
+            params = {
+                'datasetId': dataset_id or DEFAULT_CONFIG["default_dataset"],
+                'format': 'json',
+                'page': page,
+                'itemsPerPage': DEFAULT_CONFIG["items_per_page"]
+            }
+
+            try:
+                response = self.session.get(
+                    url,
+                    params=params,
+                    timeout=timeout or DEFAULT_CONFIG["timeout"]
+                )
+                response.raise_for_status()
+                payload = response.json()
+            except (requests.RequestException, ValueError) as e:
+                return {
+                    'success': False,
+                    'error': str(e),
+                    'data': None
+                }
+
+            page_data = payload.get('data', []) if isinstance(payload, dict) else []
+            if not isinstance(page_data, list):
+                return {
+                    'success': False,
+                    'error': 'Unexpected tissue response format',
+                    'data': None
+                }
+
+            all_data.extend(page_data)
+            paging_info = payload.get('paging_info', {}) if isinstance(payload, dict) else {}
+            number_of_pages = paging_info.get('numberOfPages', 0)
+            total_items = paging_info.get('totalNumberOfItems', len(all_data))
+
+            page += 1
+            if page >= number_of_pages:
+                break
+
+        return {
+            'success': True,
+            'data': {
+                'data': all_data,
+                'paging_info': {
+                    'numberOfPages': page,
+                    'page': 0,
+                    'totalNumberOfItems': total_items
+                }
+            },
+            'status_code': response.status_code
+        }
+
 # ==============================================================================
 # Utility Functions (inlined from use case)
 # ==============================================================================
