@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Automated integration test runner for GTEx-MCP-Server."""
 
+import asyncio
 import json
 import subprocess
 import sys
@@ -37,8 +38,18 @@ class MCPTestRunner:
         """Test that server starts without errors."""
         self.log("Testing server startup...")
         try:
+            startup_script = """
+import asyncio
+from src.server import mcp
+
+async def main():
+    tools = await mcp.list_tools()
+    print(f'Found {len(tools)} tools')
+
+asyncio.run(main())
+"""
             result = subprocess.run(
-                [str(self.python_path), "-c", "from src.server import mcp; print(f'Found {len(mcp._tool_manager._tools)} tools')"],
+                [str(self.python_path), "-c", startup_script],
                 cwd=self.project_root,
                 capture_output=True,
                 text=True,
@@ -75,12 +86,18 @@ class MCPTestRunner:
         """Test that all expected tools are available."""
         self.log("Testing tool listing...")
         try:
-            result = subprocess.run(
-                [str(self.python_path), "-c", """
+            listing_script = """
+import asyncio
 from src.server import mcp
-tools = list(mcp._tool_manager._tools.keys())
-print('TOOLS:', ','.join(tools))
-"""],
+
+async def main():
+    tools = await mcp.list_tools()
+    print('TOOLS:', ','.join(sorted(tool.name for tool in tools)))
+
+asyncio.run(main())
+"""
+            result = subprocess.run(
+                [str(self.python_path), "-c", listing_script],
                 cwd=self.project_root,
                 capture_output=True,
                 text=True,
@@ -128,33 +145,55 @@ print('TOOLS:', ','.join(tools))
         """Test a synchronous tool."""
         self.log(f"Testing sync tool: {tool_name}")
         try:
-            # Import server and call tool directly
             from src.server import mcp
 
-            # Call the tool function directly
-            tool_func = getattr(mcp._tool_manager._tools[tool_name], 'function', None)
-            if not tool_func:
-                raise ValueError(f"Tool function not found for {tool_name}")
+            tool = asyncio.run(mcp.get_tool(tool_name))
+            if tool is None:
+                raise ValueError(f"Tool not found: {tool_name}")
 
             start_time = time.time()
-            result = tool_func(**params)
+            result = asyncio.run(mcp.call_tool(tool_name, params))
             end_time = time.time()
 
             execution_time = end_time - start_time
-            success = isinstance(result, dict) and result.get("status") != "error"
+            payload = result.structured_content
+            success = (
+                not result.is_error
+                and isinstance(payload, dict)
+                and payload.get("status") != "error"
+            )
+            if tool_name == "validate_gene_ids" and isinstance(payload, dict):
+                validations = payload.get("validation_results", {})
+                success = success and bool(validations) and all(
+                    item.get("valid") for item in validations.values()
+                )
+            if tool_name == "list_available_tissues" and isinstance(payload, dict):
+                success = success and payload.get("total", 0) > 0
 
             self.results["tests"][f"sync_tool_{tool_name}"] = {
                 "status": "passed" if success else "failed",
                 "execution_time": execution_time,
                 "parameters": params,
-                "result": result if success else {"error": result.get("error", "Unknown error")},
-                "response_type": type(result).__name__
+                "result": payload if success else {
+                    "error": payload.get("error", "Unknown error")
+                    if isinstance(payload, dict) else str(payload)
+                },
+                "response_type": type(payload).__name__
             }
 
             if success:
                 self.log(f"✅ {tool_name} passed in {execution_time:.2f}s")
             else:
-                self.log(f"❌ {tool_name} failed: {result.get('error', 'Unknown error')}")
+                error = payload.get("error") if isinstance(payload, dict) else payload
+                if not error and isinstance(payload, dict):
+                    validations = payload.get("validation_results", {})
+                    failed = {
+                        gene: details
+                        for gene, details in validations.items()
+                        if not details.get("valid")
+                    }
+                    error = str(failed) if failed else "Unknown error"
+                self.log(f"❌ {tool_name} failed: {error}")
 
             return success
 
@@ -173,11 +212,14 @@ print('TOOLS:', ','.join(tools))
         try:
             from src.server import mcp
 
-            # Test list_jobs
-            list_func = mcp._tool_manager._tools["list_jobs"].function
-            jobs_result = list_func()
+            result = asyncio.run(mcp.call_tool("list_jobs", {}))
+            jobs_result = result.structured_content
 
-            success = isinstance(jobs_result, dict) and "jobs" in jobs_result
+            success = (
+                not result.is_error
+                and isinstance(jobs_result, dict)
+                and "jobs" in jobs_result
+            )
 
             self.results["tests"]["job_management"] = {
                 "status": "passed" if success else "failed",
@@ -354,3 +396,4 @@ if __name__ == "__main__":
     print("INTEGRATION TEST SUMMARY")
     print("="*60)
     print(report)
+    sys.exit(0 if runner.results["summary"]["ready_for_production"] else 1)
