@@ -291,14 +291,14 @@ asyncio.run(main())
         }
 
         # Write detailed JSON report
-        report_path = self.project_root / "reports" / "step7_integration_detailed.json"
+        report_path = self.project_root / "results" / "step7_integration_detailed.json"
         report_path.parent.mkdir(exist_ok=True)
         with open(report_path, 'w') as f:
             json.dump(self.results, f, indent=2)
 
         # Generate markdown summary
         summary_md = self.generate_markdown_summary()
-        summary_path = self.project_root / "reports" / "step7_integration.md"
+        summary_path = self.project_root / "results" / "step7_integration.md"
         with open(summary_path, 'w') as f:
             f.write(summary_md)
 
@@ -376,7 +376,7 @@ Review the detailed test results and address any failed tests before deploying t
         md += f"""
 ## Detailed Results
 
-See `{self.project_root}/reports/step7_integration_detailed.json` for complete test results.
+See `{self.project_root}/results/step7_integration_detailed.json` for complete test results.
 
 Generated on {timestamp}
 """
