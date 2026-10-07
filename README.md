@@ -299,9 +299,9 @@ These tools return results immediately (< 10 minutes):
 
 | Tool | Description | Parameters |
 |------|-------------|------------|
-| `analyze_gene_expression` | Query gene expression across tissues | `gene_ids`, `tissue_ids`, `dataset`, `output_file` |
-| `find_tissue_specific_genes` | Discover tissue-specific genes | `tissue_id`, `limit`, `filter_mt`, `calculate_specificity` |
-| `analyze_eqtls` | Analyze eQTL associations | `gene_id`, `region`, `tissue_ids`, `dataset` |
+| `analyze_gene_expression` | Query gene expression across tissues | `gene_ids`, `input_file`, `tissue_ids`, `dataset`, `config_file`, `output_file` |
+| `find_tissue_specific_genes` | Discover tissue-specific genes | `tissue_id`, `limit`, `filter_mt`, `calculate_specificity`, `dataset`, `config_file`, `output_file` |
+| `analyze_eqtls` | Analyze eQTL associations | `gene_id`, `region`, `tissue_ids`, `dataset`, `config_file`, `output_file` |
 | `validate_gene_ids` | Validate gene ID format and existence | `gene_ids` |
 | `list_available_tissues` | Get available GTEx tissues | None |
 
@@ -311,9 +311,9 @@ These tools return a job_id for tracking (> 10 minutes):
 
 | Tool | Description | Parameters |
 |------|-------------|------------|
-| `submit_gene_expression_analysis` | Batch gene expression analysis | `gene_ids`, `tissue_ids`, `output_dir`, `job_name` |
-| `submit_tissue_analysis` | Batch tissue-specific analysis | `tissue_ids`, `limit`, `output_dir`, `job_name` |
-| `submit_eqtl_analysis` | Batch eQTL analysis | `gene_ids`, `regions`, `tissue_ids`, `output_dir` |
+| `submit_gene_expression_analysis` | Batch gene expression analysis | `gene_ids`, `input_file`, `tissue_ids`, `dataset`, `config_file`, `output_dir`, `job_name` |
+| `submit_tissue_analysis` | Batch tissue-specific analysis | `tissue_ids`, `limit`, `filter_mt`, `calculate_specificity`, `dataset`, `config_file`, `output_dir`, `job_name` |
+| `submit_eqtl_analysis` | Batch eQTL analysis | `gene_ids`, `regions`, `tissue_ids`, `dataset`, `config_file`, `output_dir`, `job_name` |
 
 ### Job Management Tools
 
