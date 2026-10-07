@@ -401,9 +401,14 @@ Use analyze_eqtls with gene_id "ENSG00000012048.20" and tissue_ids "Breast_Mamma
 
 **Using Script:**
 ```bash
-for f in examples/data/sample_*.txt; do
-  python scripts/gene_expression_analysis.py --input "$f" --output results/batch/
-done
+# Each sample file type maps to a different tool (genes / tissues / regions)
+python scripts/gene_expression_analysis.py \
+  --input examples/data/sample_genes.txt --output results/batch/genes.json
+python scripts/tissue_specific_genes.py \
+  --input examples/data/sample_tissues.txt --limit 20 --output results/batch/tissues.json
+python scripts/eqtl_analysis.py \
+  --input-regions examples/data/sample_regions.txt \
+  --tissues Liver --output results/batch/regions.json
 ```
 
 **Using MCP (in Claude Code):**
