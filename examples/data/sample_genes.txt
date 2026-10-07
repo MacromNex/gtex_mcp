@@ -1,0 +1,37 @@
+# Sample gene list for GTEx analysis
+# Contains common genes for testing various use cases
+
+# Cancer-related genes
+BRCA1
+BRCA2
+TP53
+EGFR
+MYC
+
+# Metabolic genes
+INSR
+LDLR
+APOE
+PPARG
+
+# Neurological genes
+APP
+MAPT
+SNCA
+HTT
+
+# Cardiovascular genes
+APOB
+PCSK9
+LPA
+
+# Tissue-specific markers
+ALB          # Liver-specific
+ACTN2        # Heart/muscle-specific
+GFAP         # Brain-specific
+KRT14        # Skin-specific
+
+# Using GENCODE IDs (more precise)
+ENSG00000012048.20    # BRCA1
+ENSG00000139618.13    # BRCA2
+ENSG00000141510.16    # TP53
