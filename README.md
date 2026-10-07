@@ -187,14 +187,15 @@ claude mcp list
 
 ### Option 3: Configure in settings.json
 
-Add to `~/.claude/settings.json`:
+Add to `~/.claude/settings.json` (replace `/absolute/path/to/gtex_mcp`
+with the absolute path of this checkout, i.e. the output of `pwd`):
 
 ```json
 {
   "mcpServers": {
     "GTEx-MCP-Server": {
-      "command": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/gtex_mcp/env/bin/python",
-      "args": ["/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/gtex_mcp/src/server.py"]
+      "command": "/absolute/path/to/gtex_mcp/env/bin/python",
+      "args": ["/absolute/path/to/gtex_mcp/src/server.py"]
     }
   }
 }
@@ -270,8 +271,8 @@ Add to `~/.gemini/settings.json`:
 {
   "mcpServers": {
     "GTEx-MCP-Server": {
-      "command": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/gtex_mcp/env/bin/python",
-      "args": ["/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/gtex_mcp/src/server.py"]
+      "command": "/absolute/path/to/gtex_mcp/env/bin/python",
+      "args": ["/absolute/path/to/gtex_mcp/src/server.py"]
     }
   }
 }
