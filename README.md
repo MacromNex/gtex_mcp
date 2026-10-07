@@ -422,9 +422,9 @@ The `examples/data/` directory contains sample data for testing:
 
 | File | Description | Use With |
 |------|-------------|----------|
-| `sample_genes.txt` | 25 common genes (cancer, metabolic, neurological) | `analyze_gene_expression`, `analyze_eqtls` |
-| `sample_tissues.txt` | 40+ GTEx tissue IDs organized by system | `find_tissue_specific_genes` |
-| `sample_regions.txt` | 11 disease-associated genomic regions | `analyze_eqtls` with region parameter |
+| `sample_genes.txt` | 23 common genes (cancer, metabolic, neurological) | `analyze_gene_expression`, `analyze_eqtls` |
+| `sample_tissues.txt` | 28 GTEx tissue IDs organized by system | `find_tissue_specific_genes` |
+| `sample_regions.txt` | 12 disease-associated genomic regions | `analyze_eqtls` with region parameter |
 
 ---
 

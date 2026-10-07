@@ -36,7 +36,7 @@
 python examples/use_case_1_gene_expression.py --genes BRCA1,TP53 --tissues Brain_Cortex,Heart_Left_Ventricle --output results.json
 ```
 
-**Example Data**: `examples/data/sample_genes.txt` (25 common genes including cancer, metabolic, neurological)
+**Example Data**: `examples/data/sample_genes.txt` (23 common genes including cancer, metabolic, neurological)
 
 ---
 
@@ -169,7 +169,7 @@ python examples/use_case_3_eqtl_analysis.py --region chr17:43000000-43200000 --o
 | TypeScript handlers | `examples/use_case_1_gene_expression.py` | Gene expression analysis implementation |
 | Expression methods | `examples/use_case_2_tissue_specific_genes.py` | Tissue-specific gene discovery |
 | Association methods | `examples/use_case_3_eqtl_analysis.py` | eQTL analysis and mapping |
-| Manual curation | `examples/data/sample_genes.txt` | 25 common genes for testing |
+| Manual curation | `examples/data/sample_genes.txt` | 23 common genes for testing |
 | GTEx documentation | `examples/data/sample_tissues.txt` | 40+ tissue identifiers |
 | Disease databases | `examples/data/sample_regions.txt` | 11 genomic regions for eQTL analysis |
 
