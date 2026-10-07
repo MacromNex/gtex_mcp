@@ -47,7 +47,8 @@ def load_text_lines(file_path: Union[str, Path], strip_empty: bool = True) -> Li
         raise FileNotFoundError(f"Text file not found: {file_path}")
 
     with open(file_path) as f:
-        lines = [line.strip() for line in f]
+        # Support '#' full-line and inline comments (see examples/data/*.txt)
+        lines = [line.split('#', 1)[0].strip() for line in f]
 
     if strip_empty:
         lines = [line for line in lines if line]

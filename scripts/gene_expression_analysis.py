@@ -218,9 +218,10 @@ def load_gene_list(file_path: Union[str, Path]) -> List[str]:
         raise FileNotFoundError(f"Gene list file not found: {file_path}")
 
     with open(file_path) as f:
-        genes = [line.strip() for line in f if line.strip()]
+        # Support '#' full-line and inline comments (see examples/data/*.txt)
+        genes = [line.split('#', 1)[0].strip() for line in f]
 
-    return genes
+    return [gene for gene in genes if gene]
 
 def save_results(data: Dict[str, Any], file_path: Union[str, Path]) -> None:
     """Save results to JSON file"""
