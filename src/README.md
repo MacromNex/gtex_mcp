@@ -29,7 +29,8 @@ Add to Claude config:
 
 ### With fastmcp CLI
 ```bash
-fastmcp install gtex-mcp src/server.py
+fastmcp install claude-code src/server.py --name GTEx-MCP-Server \
+  --with loguru --with requests --with pandas --with numpy
 ```
 
 ### Development Mode

@@ -167,7 +167,12 @@ python scripts/eqtl_analysis.py \
 
 ```bash
 # Install MCP server for Claude Code
-fastmcp install claude-code src/server.py --name GTEx-MCP-Server
+# --with pulls the server's runtime deps into the isolated uv environment;
+# without them the generated `uv run --with fastmcp ...` command cannot import
+# loguru/requests/pandas and the server exits (CONNECTION_CLOSED).
+fastmcp install claude-code src/server.py --name GTEx-MCP-Server \
+  --with loguru --with click --with pandas --with numpy --with requests \
+  --with tqdm --with fastapi --with uvicorn --with aiohttp
 ```
 
 ### Option 2: Manual Installation for Claude Code
