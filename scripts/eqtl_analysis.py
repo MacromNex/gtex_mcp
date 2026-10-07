@@ -22,6 +22,8 @@ import sys
 from pathlib import Path
 from typing import Union, Optional, Dict, Any, List, Tuple
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 import re
 
 # ==============================================================================
@@ -38,6 +40,24 @@ DEFAULT_CONFIG = {
     "items_per_page": 250
 }
 
+def create_retrying_session(user_agent: str) -> requests.Session:
+    """Create a requests session with retries for transient GTEx failures."""
+    session = requests.Session()
+    retry = Retry(
+        total=4,
+        connect=4,
+        read=4,
+        status=4,
+        backoff_factor=0.5,
+        status_forcelist=(429, 500, 502, 503, 504),
+        allowed_methods=frozenset(["GET"]),
+        respect_retry_after_header=True
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("https://", adapter)
+    session.headers.update({"User-Agent": user_agent})
+    return session
+
 # ==============================================================================
 # Core API Client (simplified from use case)
 # ==============================================================================
@@ -46,10 +66,9 @@ class GTExAPIClient:
 
     def __init__(self, base_url: str = None, user_agent: str = None):
         self.base_url = base_url or DEFAULT_CONFIG["api_base_url"]
-        self.session = requests.Session()
-        self.session.headers.update({
-            'User-Agent': user_agent or DEFAULT_CONFIG["user_agent"]
-        })
+        self.session = create_retrying_session(
+            user_agent or DEFAULT_CONFIG["user_agent"]
+        )
 
     def _get_paginated(
         self,
