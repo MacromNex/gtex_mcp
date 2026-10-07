@@ -217,7 +217,7 @@ env/bin/pip list | grep -E "fastmcp|loguru"
 #### Tools not found
 ```bash
 # List available tools
-env/bin/python -c "from src.server import mcp; print(list(mcp._tool_manager._tools.keys()))"
+env/bin/python -c "import asyncio; from src.server import mcp; print([t.name for t in asyncio.run(mcp.list_tools())])"
 ```
 
 #### Jobs stuck in pending
