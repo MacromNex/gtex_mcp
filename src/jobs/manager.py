@@ -6,6 +6,7 @@ import json
 import subprocess
 import threading
 import os
+import sys
 from pathlib import Path
 from datetime import datetime
 from typing import Optional, Dict, Any
@@ -81,7 +82,9 @@ class JobManager:
 
             try:
                 # Build command
-                cmd = ["python", script_path]
+                # Use the interpreter running this server, not a bare "python"
+                # (which is often absent from PATH -> FileNotFoundError).
+                cmd = [sys.executable, script_path]
                 for key, value in args.items():
                     if value is not None:
                         if key == "output_dir":
