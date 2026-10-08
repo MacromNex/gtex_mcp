@@ -367,9 +367,12 @@ All scripts have been tested with:
 
 | Script | Typical Runtime | Memory Usage | API Calls |
 |--------|----------------|--------------|-----------|
-| Gene Expression | 2-5 seconds | ~50MB | 1 per query |
-| Tissue-Specific | 4-8 seconds | ~100MB | 2 per tissue |
-| eQTL Analysis | 3-6 seconds | ~200MB | 1-3 per gene |
+| Gene Expression | 2-5 seconds | ~50MB | 1 resolve + 1 per result page |
+| Tissue-Specific | 4-8 seconds | ~100MB | 1 top-expressed + 1 per page (median/specificity) |
+| eQTL Analysis | 3-6 seconds | ~200MB | 1-3 per gene + 1 per result page |
+
+All counts are approximate; pagination follows the GTEx API's `paging_info`
+and transient failures are retried (4 attempts, 0.5s backoff).
 
 ## Next Steps (MCP Integration)
 
