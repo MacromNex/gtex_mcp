@@ -14,7 +14,7 @@ The GTEx-MCP-Server has been successfully tested and integrated with Claude Code
 
 ### 2. Claude Code Integration
 - [x] **Registration**: `claude mcp add GTEx-MCP-Server` ✅ COMPLETED
-- [x] **Verification**: `claude mcp list` shows ✓ Connected ✅ VERIFIED
+- [x] **Verification**: `claude mcp list` shows ✔ Connected ✅ VERIFIED
 - [x] **Configuration**: Server config stored in ~/.claude.json ✅ CONFIRMED
 
 ### 3. Tool Validation
@@ -60,7 +60,7 @@ GTEx-MCP-Server (src/server.py)
 | Component | Status | Details |
 |-----------|--------|---------|
 | Server Startup | ✅ PASSED | 13 tools, <1s startup |
-| Claude Code Registration | ✅ PASSED | ✓ Connected status |
+| Claude Code Registration | ✅ PASSED | ✔ Connected status |
 | Tool Discovery | ✅ PASSED | All tools accessible |
 | Job Management | ✅ PASSED | Framework operational |
 | Dependencies | ✅ PASSED | fastmcp 2.14.1, loguru 0.7.3 |
@@ -101,7 +101,7 @@ cd /path/to/gtex_mcp
 claude mcp add GTEx-MCP-Server -- $(pwd)/env/bin/python $(pwd)/src/server.py
 
 # Verify
-claude mcp list  # Should show ✓ Connected
+claude mcp list  # Should show ✔ Connected
 ```
 
 ### Example Usage in Claude Code
@@ -173,7 +173,7 @@ except:
 
 | Criterion | Target | Actual | Status |
 |-----------|--------|--------|---------|
-| Server Registration | Working | ✓ Connected | ✅ |
+| Server Registration | Working | ✔ Connected | ✅ |
 | Tool Count | 10+ tools | 13 tools | ✅ |
 | Test Coverage | Comprehensive | 43 test prompts | ✅ |
 | Documentation | Complete | README + Reports | ✅ |

@@ -119,7 +119,7 @@ claude mcp add GTEx-MCP-Server -- $(pwd)/env/bin/python $(pwd)/src/server.py
 
 # Verify installation
 claude mcp list
-# Should show: GTEx-MCP-Server: ... - ✓ Connected
+# Should show: GTEx-MCP-Server: ... - ✔ Connected
 ```
 
 #### Gemini CLI (Optional)
@@ -291,26 +291,30 @@ def analyze_eqtls(gene_id: str, tissue_ids: List[str] = None):
 ## Input Data Formats
 
 ### Gene Lists (`examples/data/sample_genes.txt`)
+One gene per line. Blank lines and `#` comments (whole-line or inline) are
+ignored; gene symbols and versioned GENCODE ids are both accepted.
 ```
+# Cancer-related genes
+BRCA1
+TP53
 ENSG00000012048.20
-ENSG00000141510.16
-ENSG00000146648.16
 ```
 
 ### Tissue Lists (`examples/data/sample_tissues.txt`)
+One GTEx tissue id per line (`#` comments ignored).
 ```
+# Brain tissues
 Brain_Cortex
+Brain_Cerebellum
 Heart_Left_Ventricle
-Liver
-Lung
-Muscle_Skeletal
 ```
 
 ### Genomic Regions (`examples/data/sample_regions.txt`)
+One `chr:start-end` region per line (`#` comments ignored).
 ```
+# BRCA1 region (chromosome 17)
 chr17:43000000-43200000
-chr1:100000000-101000000
-chrX:50000000-51000000
+chr13:32800000-33000000
 ```
 
 ## Output Format

@@ -35,7 +35,7 @@
 ### Claude Code Installation
 - **Status**: ✅ Passed
 - **Method**: `claude mcp add GTEx-MCP-Server -- $(pwd)/env/bin/python $(pwd)/src/server.py`
-- **Verification**: Server shows "✓ Connected" in `claude mcp list`
+- **Verification**: Server shows "✔ Connected" in `claude mcp list`
 - **Configuration Location**: ~/.claude.json
 
 ### Tool Categories
