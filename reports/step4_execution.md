@@ -89,7 +89,7 @@
 | data_availability | No eQTLs found in Brain/Heart for test genes | GTEx Data | - | ✅ Used Liver tissue |
 
 **Results Summary**:
-- Successfully found 250 eQTL associations for BRCA1 in liver tissue
+- Successfully found 543 eQTL associations for BRCA1 in liver tissue
 - Top eQTL: rs111499627 (p-value: 5.90e-16, effect size: -0.508)
 - Multi-tissue analysis unavailable (404 error from GTEx API)
 - Regional analysis API available but requires additional parameters
@@ -167,9 +167,9 @@ python examples/use_case_3_eqtl_analysis.py \
 
 | File | Contents | Usage |
 |------|----------|--------|
-| `examples/data/sample_genes.txt` | 25 gene symbols + 3 GENCODE IDs | UC-001, UC-003 input |
-| `examples/data/sample_tissues.txt` | 40+ tissue identifiers | UC-002, UC-003 input |
-| `examples/data/sample_regions.txt` | 11 genomic regions | UC-003 regional analysis |
+| `examples/data/sample_genes.txt` | 20 gene symbols + 3 GENCODE IDs | UC-001, UC-003 input |
+| `examples/data/sample_tissues.txt` | 28 tissue identifiers | UC-002, UC-003 input |
+| `examples/data/sample_regions.txt` | 12 genomic regions | UC-003 regional analysis |
 
 ## Environment Details
 
