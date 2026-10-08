@@ -36,7 +36,7 @@ fastmcp install claude-code src/server.py --name GTEx-MCP-Server \
 ### Development Mode
 ```bash
 # Start server in dev mode
-fastmcp dev src/server.py
+fastmcp dev inspector src/server.py
 ```
 
 ## Available Tools
@@ -230,7 +230,7 @@ Common errors:
 ./env/bin/python tests/mcp_handshake_check.py
 
 # Interactive dev server
-fastmcp dev src/server.py
+fastmcp dev inspector src/server.py
 ```
 
 ### Adding New Tools

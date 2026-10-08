@@ -68,7 +68,7 @@ def main():
     if passed == len(tests):
         print("🎉 All tests passed! MCP server is ready for use.")
         print("\nTo start the server:")
-        print("  fastmcp dev src/server.py")
+        print("  fastmcp dev inspector src/server.py")
         return True
     else:
         print("❌ Some tests failed. Check the output above.")

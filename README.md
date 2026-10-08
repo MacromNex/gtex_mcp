@@ -566,7 +566,7 @@ python tests/run_integration_tests.py
 
 ```bash
 # Run MCP server in dev mode
-fastmcp dev src/server.py
+fastmcp dev inspector src/server.py
 ```
 
 ### Performance Notes
