@@ -217,14 +217,20 @@ Common errors:
 
 ### Testing
 ```bash
-# Run tests
-pytest tests/ -v
+# Smoke tests (plain scripts, no pytest required)
+./env/bin/python tests/test_mcp_tools.py
 
-# Test server startup
+# Full integration suite (real GTEx API)
+./env/bin/python tests/run_integration_tests.py
+
+# CLI exit-code contracts (offline, no network)
+./env/bin/python tests/test_cli_contracts.py
+
+# MCP stdio handshake -- fails loudly; prefer this over `claude mcp list`
+./env/bin/python tests/mcp_handshake_check.py
+
+# Interactive dev server
 fastmcp dev src/server.py
-
-# Test with MCP inspector
-npx @anthropic/mcp-inspector src/server.py
 ```
 
 ### Adding New Tools
@@ -233,7 +239,7 @@ npx @anthropic/mcp-inspector src/server.py
 2. Add function signature with proper return format
 3. Add sync tool to `src/server.py`
 4. Add submit tool if needed for batch processing
-5. Update documentation in `reports/step6_mcp_tools.md`
+5. Update documentation in `src/reports/step6_mcp_tools.md`
 
 ## Contributing
 
@@ -249,6 +255,6 @@ This project provides tools for accessing public GTEx Portal data. Please cite G
 
 ## Support
 
-- Check `reports/step6_mcp_tools.md` for detailed tool documentation
+- Check `src/reports/step6_mcp_tools.md` for detailed tool documentation
 - Use `get_job_log` to debug failed submit jobs
 - Validate inputs with utility tools before analysis
