@@ -31,12 +31,23 @@ result = run_gene_expression_analysis(["BRCA1"], config=config)
 
 ## Configuration Sections
 
+> **Which keys actually take effect:** the scripts consume only a subset of the
+> keys below. Honored today: `api.base_url`, `api.user_agent`, `api.timeout`;
+> `gtex.default_dataset`, `gtex.max_genes`, `gtex.items_per_page`, `gtex.page`,
+> `gtex.default_limit`, `gtex.filter_mt_genes`, `gtex.sort_by`,
+> `gtex.sort_direction`; `analysis.min_expression`,
+> `analysis.significance_threshold`, `analysis.max_eqtls_display`,
+> `analysis.min_pvalue`; `specificity.min_expression`,
+> `specificity.specificity_threshold`. Keys in `output`, `logging`,
+> `performance`, `validation` and `api.retry_*` are **not** read by the code
+> yet (accepted but ignored).
+
 ### API Settings (`api`)
 - `base_url`: GTEx Portal API base URL
 - `user_agent`: User agent string for requests
 - `timeout`: Request timeout in seconds
-- `retry_attempts`: Number of retry attempts (default_config only)
-- `retry_delay`: Delay between retries (default_config only)
+- `retry_attempts` / `retry_delay`: accepted for documentation only; retry
+  behaviour is currently hard-coded (4 attempts, 0.5s backoff)
 
 ### GTEx Settings (`gtex`)
 - `default_dataset`: Default GTEx dataset ID (typically "gtex_v8")
