@@ -46,7 +46,7 @@ python use_case_2_tissue_specific_genes.py --tissue Liver --no-specificity --out
 python use_case_3_eqtl_analysis.py --gene BRCA1 --tissues Brain_Cortex,Heart_Left_Ventricle
 
 # Region-based eQTL analysis
-python use_case_3_eqtl_analysis.py --region chr17:43000000-43200000
+python use_case_3_eqtl_analysis.py --region chr17:43000000-43200000 --tissues Liver
 
 # Skip multi-tissue analysis
 python use_case_3_eqtl_analysis.py --gene BRCA1 --no-multi-tissue --output eqtl_results.json
@@ -119,7 +119,7 @@ python use_case_3_eqtl_analysis.py --gene BRCA1 --tissues Brain_Cortex,Liver,Lun
 ### 4. Region-Based Discovery
 ```bash
 # Find all genes with eQTLs in a region
-python use_case_3_eqtl_analysis.py --region chr17:43000000-43200000 --output region_eqtls.json
+python use_case_3_eqtl_analysis.py --region chr17:43000000-43200000 --tissues Liver --output region_eqtls.json
 
 # Tissue-specific regional analysis
 python use_case_3_eqtl_analysis.py --region chr19:44900000-45000000 --tissues Brain_Cortex,Brain_Hippocampus

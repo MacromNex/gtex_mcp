@@ -22,16 +22,18 @@ import sys
 from typing import List, Dict, Any, Optional
 import pandas as pd
 
+try:
+    from _gtex_common import create_retrying_session, get_paged_rows, resolve_gene_ids
+except ImportError:  # imported as examples.<module>
+    from examples._gtex_common import create_retrying_session, get_paged_rows, resolve_gene_ids
+
 
 class GTExAPI:
     """Simple client for GTEx Portal API v2"""
 
     def __init__(self, base_url: str = "https://gtexportal.org/api/v2"):
         self.base_url = base_url
-        self.session = requests.Session()
-        self.session.headers.update({
-            'User-Agent': 'GTEx-MCP-Python/1.0'
-        })
+        self.session = create_retrying_session()
 
     def get_single_tissue_eqtls(
         self,
@@ -51,12 +53,10 @@ class GTExAPI:
         }
 
         try:
-            response = self.session.get(url, params=params, timeout=30)
-            response.raise_for_status()
+            rows, paging = get_paged_rows(self.session, url, params, timeout=30)
             return {
                 'success': True,
-                'data': response.json(),
-                'status_code': response.status_code
+                'data': {'data': rows, 'paging_info': paging},
             }
         except requests.RequestException as e:
             return {
@@ -105,7 +105,7 @@ class GTExAPI:
     ) -> Dict[str, Any]:
         """Get genes with eQTLs in a genomic region"""
 
-        url = f"{self.base_url}/association/dyneqtl"
+        url = f"{self.base_url}/association/singleTissueEqtlByLocation"
 
         params = {
             'chromosome': chromosome,
@@ -119,12 +119,10 @@ class GTExAPI:
             params['tissueSiteDetailId'] = tissue_ids
 
         try:
-            response = self.session.get(url, params=params, timeout=30)
-            response.raise_for_status()
+            rows, paging = get_paged_rows(self.session, url, params, timeout=30)
             return {
                 'success': True,
-                'data': response.json(),
-                'status_code': response.status_code
+                'data': {'data': rows, 'paging_info': paging},
             }
         except requests.RequestException as e:
             return {
@@ -186,6 +184,17 @@ def analyze_gene_eqtls(
 
     api = GTExAPI()
     results = {}
+
+    # The eQTL endpoints need versioned GENCODE ids, so resolve symbols first.
+    try:
+        resolved, unresolved = resolve_gene_ids(api.session, [gene_id], base_url=api.base_url)
+    except requests.RequestException as e:
+        print(f"Error: failed to resolve gene ID: {e}")
+        return {'success': False, 'error': f"Failed to resolve gene ID: {e}"}
+    if unresolved:
+        print(f"Error: Could not resolve gene ID: {', '.join(unresolved)}")
+        return {'success': False, 'error': f"Could not resolve gene ID: {', '.join(unresolved)}"}
+    gene_id = resolved[0]
 
     print(f"Analyzing eQTLs for gene: {gene_id}")
     print(f"Dataset: {dataset_id}")
@@ -316,8 +325,12 @@ def analyze_region_eqtls(
 
     region_str = f"{chromosome}:{start:,}-{end:,}"
     print(f"Analyzing eQTLs in region: {region_str}")
-    if tissue_ids:
-        print(f"Tissues: {', '.join(tissue_ids)}")
+    if not tissue_ids:
+        message = ("Region-based eQTL analysis requires --tissues (e.g. --tissues Liver); "
+                   "the GTEx endpoint rejects region queries without a tissue.")
+        print(f"Error: {message}")
+        return {'success': False, 'error': message}
+    print(f"Tissues: {', '.join(tissue_ids)}")
 
     result = api.get_eqtl_genes_in_region(
         chromosome=chromosome,

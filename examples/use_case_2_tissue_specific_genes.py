@@ -22,16 +22,18 @@ import sys
 from typing import List, Dict, Any, Optional
 import pandas as pd
 
+try:
+    from _gtex_common import create_retrying_session, get_paged_rows
+except ImportError:  # imported as examples.<module>
+    from examples._gtex_common import create_retrying_session, get_paged_rows
+
 
 class GTExAPI:
     """Simple client for GTEx Portal API v2"""
 
     def __init__(self, base_url: str = "https://gtexportal.org/api/v2"):
         self.base_url = base_url
-        self.session = requests.Session()
-        self.session.headers.update({
-            'User-Agent': 'GTEx-MCP-Python/1.0'
-        })
+        self.session = create_retrying_session()
 
     def get_top_expressed_genes(
         self,
@@ -89,12 +91,10 @@ class GTExAPI:
             params['tissueSiteDetailId'] = tissue_ids
 
         try:
-            response = self.session.get(url, params=params, timeout=30)
-            response.raise_for_status()
+            rows, paging = get_paged_rows(self.session, url, params, timeout=30)
             return {
                 'success': True,
-                'data': response.json(),
-                'status_code': response.status_code
+                'data': {'data': rows, 'paging_info': paging},
             }
         except requests.RequestException as e:
             return {
@@ -163,7 +163,7 @@ def analyze_tissue_specific_genes(
 
     if not top_genes:
         print("No gene expression data found for the specified tissue.")
-        return {'success': True, 'data': [], 'message': 'No data found'}
+        return {'success': False, 'data': [], 'error': 'No gene expression data found for the specified tissue'}
 
     print(f"Found {len(top_genes)} top expressed genes")
 

@@ -22,16 +22,18 @@ import sys
 from typing import List, Dict, Any, Optional
 import pandas as pd
 
+try:
+    from _gtex_common import create_retrying_session, get_paged_rows, resolve_gene_ids
+except ImportError:  # imported as examples.<module>
+    from examples._gtex_common import create_retrying_session, get_paged_rows, resolve_gene_ids
+
 
 class GTExAPI:
     """Simple client for GTEx Portal API v2"""
 
     def __init__(self, base_url: str = "https://gtexportal.org/api/v2"):
         self.base_url = base_url
-        self.session = requests.Session()
-        self.session.headers.update({
-            'User-Agent': 'GTEx-MCP-Python/1.0'
-        })
+        self.session = create_retrying_session()
 
     def get_gene_expression(
         self,
@@ -41,14 +43,12 @@ class GTExAPI:
         page: int = 0,
         items_per_page: int = 250
     ) -> Dict[str, Any]:
-        """Get gene expression data across tissues"""
+        """Get gene expression data across tissues (follows paging_info)."""
 
         url = f"{self.base_url}/expression/geneExpression"
-
         params = {
             'gencodeId': gene_ids,
             'datasetId': dataset_id,
-            'page': page,
             'itemsPerPage': items_per_page,
             'format': 'json'
         }
@@ -57,12 +57,10 @@ class GTExAPI:
             params['tissueSiteDetailId'] = tissue_ids
 
         try:
-            response = self.session.get(url, params=params, timeout=30)
-            response.raise_for_status()
+            rows, paging = get_paged_rows(self.session, url, params, timeout=30)
             return {
                 'success': True,
-                'data': response.json(),
-                'status_code': response.status_code
+                'data': {'data': rows, 'paging_info': paging},
             }
         except requests.RequestException as e:
             return {
@@ -114,6 +112,17 @@ def analyze_gene_expression(
     if tissue_ids:
         print(f"Filtering for {len(tissue_ids)} tissue(s): {', '.join(tissue_ids)}")
 
+    # The geneExpression endpoint needs versioned GENCODE ids, so resolve symbols first.
+    try:
+        resolved, unresolved = resolve_gene_ids(api.session, gene_ids, base_url=api.base_url)
+    except requests.RequestException as e:
+        print(f"Error: failed to resolve gene IDs: {e}")
+        return {'success': False, 'error': f"Failed to resolve gene IDs: {e}"}
+    if unresolved:
+        print(f"Error: Could not resolve gene ID(s): {', '.join(unresolved)}")
+        return {'success': False, 'error': f"Could not resolve gene ID(s): {', '.join(unresolved)}"}
+    gene_ids = resolved
+
     # Query expression data
     result = api.get_gene_expression(
         gene_ids=gene_ids,
@@ -133,7 +142,7 @@ def analyze_gene_expression(
 
     if not expressions:
         print("No expression data found for the specified parameters.")
-        return {'success': True, 'data': [], 'message': 'No data found'}
+        return {'success': False, 'data': [], 'error': 'No expression data found for the specified parameters'}
 
     print(f"Found {len(expressions)} expression results")
 
