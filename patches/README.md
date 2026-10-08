@@ -81,7 +81,7 @@ python examples/use_case_3_eqtl_analysis.py \
     --tissues Liver \
     --output results/uc_003/eqtl_brca1_liver.json
 ```
-✅ **Result**: Discovered 250 eQTL associations with significance values and effect sizes.
+✅ **Result**: Discovered 543 single-tissue eQTL associations (Liver) with significance values and effect sizes. (Counts vary with the live GTEx data.)
 
 ## Impact
 
