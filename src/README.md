@@ -8,8 +8,8 @@ MCP server providing tools for accessing and analyzing GTEx Portal data includin
 # Activate environment (prefer mamba over conda)
 mamba activate ./env  # or: conda activate ./env
 
-# Install dependencies
-pip install fastmcp loguru
+# Install dependencies (full set used by the server + scripts)
+pip install fastmcp loguru requests pandas numpy click tqdm fastapi uvicorn aiohttp
 ```
 
 ## Usage
