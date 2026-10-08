@@ -601,17 +601,16 @@ there is no separate `details` field):
 
 ### Success Responses
 
-Successful operations return:
+Successful operations return a flat JSON object with `"status": "success"`
+plus tool-specific keys. There is **no** shared `metadata` envelope. Examples:
+
 ```json
-{
-  "status": "success",
-  "data": "Tool-specific results",
-  "metadata": {
-    "query_time": "ISO timestamp",
-    "api_version": "gtex_v8",
-    "total_results": 42
-  }
-}
+// list_available_tissues
+{ "status": "success", "tissues": ["Brain_Cortex", "Liver", "..."], "total": 54 }
+```
+```json
+// find_tissue_specific_genes
+{ "status": "success", "data": { "...": "..." }, "summary": { "genes_found": 20 } }
 ```
 
 ---
