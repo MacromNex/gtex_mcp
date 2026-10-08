@@ -96,12 +96,18 @@ result = run_gene_expression_analysis(["BRCA1"], config=config)
 }
 ```
 
-## Configuration Inheritance
+## Configuration Resolution
 
-1. **Default values**: Built into each script
-2. **default_config.json**: Common overrides
-3. **Script-specific config**: Script-specific overrides
-4. **Command-line config**: User-provided config file
-5. **CLI parameters**: Individual parameter overrides
+Config files use the nested layout shown above (e.g. `api.base_url`,
+`gtex.max_genes`); the scripts flatten those sections into their internal keys
+(`api_base_url`, `max_genes`, ...), so both nested and already-flat keys work.
 
-Later configs override earlier ones.
+Effective precedence (later entries win):
+
+1. **Built-in defaults** — the hard-coded `DEFAULT_CONFIG` in each script
+2. **`--config FILE`** — the single file passed on the command line
+3. **CLI parameters** — individual flags such as `--dataset` or `--limit`
+
+Note: the scripts do **not** auto-load `default_config.json` or a
+script-specific config. `default_config.json` documents the common keys but must
+be passed explicitly (e.g. `--config configs/default_config.json`).

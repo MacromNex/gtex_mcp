@@ -31,17 +31,21 @@ GTEx-MCP-Server is a Model Context Protocol (MCP) server that provides programma
 ├── README.md               # This file
 ├── env/                    # Conda environment
 ├── src/
-│   ├── server.py           # MCP server
+│   ├── server.py           # MCP server (FastMCP)
 │   ├── jobs/               # Background job management
-│   └── tools/              # Tool implementations
+│   └── tools/              # Package placeholder (no tool code yet)
 ├── scripts/
 │   ├── gene_expression_analysis.py  # Gene expression queries
 │   ├── tissue_specific_genes.py     # Tissue-specific gene discovery
 │   ├── eqtl_analysis.py             # eQTL association analysis
 │   └── lib/                         # Shared utilities
 ├── examples/
+│   ├── use_case_1_gene_expression.py
+│   ├── use_case_2_tissue_specific_genes.py
+│   ├── use_case_3_eqtl_analysis.py
 │   └── data/               # Demo data files
 ├── configs/                # Configuration files
+├── patches/                # Historical fix notes
 ├── tests/                  # Integration tests
 └── reports/                # Documentation from development
 ```
@@ -565,13 +569,12 @@ python tests/run_integration_tests.py
 fastmcp dev src/server.py
 ```
 
-### Performance Optimization
+### Performance Notes
 
-The server includes several performance features:
-- Response caching for repeated queries
-- Rate limiting for API calls
-- Background job processing for large datasets
-- Connection pooling for HTTP requests
+- Background job processing for long-running/batch analyses (`submit_*` tools + `JobManager`)
+- Connection pooling via a shared `requests.Session` per client
+- Automatic retries (4x, 0.5s backoff) on transient GTEx failures (429/5xx, SSL EOF, timeouts)
+- Response caching and client-side rate limiting are **not** implemented; upstream throttling is handled by retrying 429s and honouring `Retry-After`.
 
 ---
 
@@ -582,17 +585,17 @@ The server includes several performance features:
 This MCP server interfaces with the GTEx Portal API v2:
 - **Base URL**: https://gtexportal.org/api/v2/
 - **Authentication**: None required (public API)
-- **Rate Limiting**: Handled automatically in client
+- **Rate Limiting**: Not enforced client-side; transient 429/5xx responses are retried
 - **Supported Endpoints**: Expression, eQTL, tissue data
 
 ### Error Handling
 
-All tools provide consistent error responses:
+All tools provide consistent error responses (a flat `{status, error}` object;
+there is no separate `details` field):
 ```json
 {
   "status": "error",
-  "error": "Description of the error",
-  "details": "Additional context if available"
+  "error": "Description of the error"
 }
 ```
 
