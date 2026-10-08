@@ -5,6 +5,8 @@ This is the common API client extracted from all use cases to eliminate duplicat
 """
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from typing import List, Dict, Any, Optional
 
 class GTExAPIClient:
@@ -36,6 +38,14 @@ class GTExAPIClient:
         self.base_url = base_url
         self.timeout = timeout
         self.session = requests.Session()
+        retry = Retry(
+            total=4, connect=4, read=4, status=4,
+            backoff_factor=0.5,
+            status_forcelist=(429, 500, 502, 503, 504),
+            allowed_methods=frozenset(["GET"]),
+            respect_retry_after_header=True,
+        )
+        self.session.mount("https://", HTTPAdapter(max_retries=retry))
         self.session.headers.update({
             'User-Agent': user_agent
         })
@@ -51,11 +61,30 @@ class GTExAPIClient:
             Dictionary with success flag, data, and error information
         """
         try:
-            response = self.session.get(url, params=params, timeout=self.timeout)
-            response.raise_for_status()
+            all_rows = []
+            paging_info = {}
+            current_page = params.get('page', 0)
+            while True:
+                request_params = dict(params, page=current_page)
+                response = self.session.get(url, params=request_params, timeout=self.timeout)
+                response.raise_for_status()
+                payload = response.json()
+                if not (isinstance(payload, dict) and isinstance(payload.get('data'), list)):
+                    # Non-paginated endpoint: return as-is.
+                    return {
+                        'success': True,
+                        'data': payload,
+                        'status_code': response.status_code
+                    }
+                all_rows.extend(payload['data'])
+                paging_info = payload.get('paging_info') or {}
+                total_pages = paging_info.get('numberOfPages', 1) or 1
+                current_page += 1
+                if current_page >= total_pages or not payload['data']:
+                    break
             return {
                 'success': True,
-                'data': response.json(),
+                'data': {'data': all_rows, 'paging_info': paging_info},
                 'status_code': response.status_code
             }
         except requests.RequestException as e:
