@@ -1,0 +1,28 @@
+{
+  "mcp_name": "gtex_mcp",
+  "image": "gtex_mcp:latest",
+  "image_size": "1.26GB",
+  "gpu": false,
+  "docker_args": [],
+  "docker_volumes": [],
+  "weights_baked": [],
+  "smoke_test": {
+    "initialize": "pass",
+    "tools_list": 13,
+    "sync_call": {
+      "tool": "analyze_gene_expression",
+      "result": "pass",
+      "evidence": "{\"BRCA1 (ENSG00000012048.20)\": {\"Whole Blood\": {\"samples\": 755, \"statistics\": {\"mean\": 1.0576, \"median\": 0.8826, ...}, \"unit\": \"TPM\"}}}"
+    },
+    "async_job": {
+      "tool": "submit_tissue_analysis",
+      "result": "fail",
+      "note": "Job runs to 'completed' and writes real output (ALB/HP top Liver genes) to output_dir, but get_job_result always returns 'No results available' (tool bug, see known_issues)."
+    }
+  },
+  "known_issues": [
+    "analyze_gene_expression / gene_expression_analysis.py:66 passes gene_ids straight to the GTEx 'gencodeId' parameter: gene symbols (e.g. 'BRCA1', as in the docstring example) return 'No expression data found'; versioned GENCODE IDs (ENSG00000012048.20) work.",
+    "src/jobs/manager.py:112 only loads results from <job_dir>/output.json, but no submit tool ever passes --output pointing there (output_dir goes elsewhere or is omitted), so get_job_result always returns {'status':'error','error':'No results available'} for completed jobs; affects every submit_* tool, also outside Docker."
+  ],
+  "status": "success"
+}
